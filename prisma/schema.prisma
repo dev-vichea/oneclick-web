@@ -1,0 +1,83 @@
+// OneClick Database Schema
+// For VS Code Extension authentication and payment
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Users who sign up on the website
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String?
+  credits       Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  apiKeys       ApiKey[]
+  transactions  Transaction[]
+  aiRequests    AiRequest[]
+}
+
+// API Keys for VS Code extension
+model ApiKey {
+  id          String    @id @default(cuid())
+  userId      String
+  key         String    @unique // onc_abc123...
+  name        String    // "VS Code - MacBook Pro"
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiRequests  AiRequest[]
+
+  @@index([userId])
+  @@index([key])
+}
+
+// Payment transactions (deposits and usage)
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   // 'deposit', 'usage', 'refund'
+  amountUsd   Float?   // For deposits
+  credits     Float    // Credits added or removed
+  description String?
+  metadata    Json?    // Stripe payment info, etc.
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// AI requests from VS Code extension
+model AiRequest {
+  id             String   @id @default(cuid())
+  userId         String
+  apiKeyId       String
+  model          String   // 'gpt-4o-mini', 'claude-3-5-sonnet'
+  prompt         String   @db.Text
+  response       String?  @db.Text
+  creditsUsed    Float
+  tokensUsed     Int?
+  responseTimeMs Int?
+  language       String?  // 'typescript', 'python'
+  createdAt      DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKey ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([apiKeyId])
+  @@index([createdAt])
+}

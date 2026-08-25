@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OneClick - AI Agent Platform
 
-## Getting Started
+> Your AI Agent, One Click Away
 
-First, run the development server:
+A modern landing page and user dashboard for managing AI credits and API keys, designed for VS Code extension integration. Similar to cline.bot - users sign up, purchase credits, get API keys, and use them in their IDE.
+
+## 🌟 Features
+
+- **Clean Landing Page** - Inspired by cline.bot design
+- **User Authentication** - Email/password signup and login
+- **Credit System** - Pay-as-you-go, no subscriptions
+- **API Key Management** - Generate and manage keys for VS Code
+- **Dashboard** - View balance, usage stats, and activity
+- **Stripe Integration** - Secure payment processing
+- **AI Gateway API** - Validates keys, checks credits, proxies to Bifrost
+
+## 🚀 Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Set up database (already done)
+# Supabase connected, schema pushed
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📦 Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework**: Next.js 15 (App Router)
+- **Database**: PostgreSQL (Supabase)
+- **ORM**: Prisma
+- **Auth**: NextAuth.js
+- **Payments**: Stripe
+- **UI**: Tailwind CSS + Lucide Icons
+- **Language**: TypeScript
 
-## Learn More
+## 🏗️ Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```
+User → OneClick Website → VS Code Extension → OneClick API → Bifrost → AI Models
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. User signs up and buys credits on website
+2. User creates API key in dashboard
+3. User pastes API key into VS Code extension settings
+4. Extension sends AI requests to OneClick API
+5. API validates key, checks credits, proxies to Bifrost
+6. Bifrost routes to OpenAI/Claude/Gemini
+7. Response returns with credits used/remaining
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🎯 Business Model
 
-## Deploy on Vercel
+**GitHub Copilot approach**: Web handles auth & payment, AI runs in IDE.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Users purchase credits (not subscriptions)
+- Credits never expire
+- Pay only for what you use
+- Different models have different costs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Pricing:
+- **Starter**: $10 → 100 credits
+- **Pro**: $40 → 500 credits (20% bonus)
+- **Enterprise**: $120 → 2000 credits (40% bonus)
+
+## 🔑 API Endpoints
+
+### For VS Code Extension:
+
+**POST /api/extension/chat**
+```json
+{
+  "model": "gpt-4o-mini",
+  "messages": [{"role": "user", "content": "Hello!"}],
+  "stream": false,
+  "language": "typescript"
+}
+```
+
+**GET /api/extension/chat**
+- Check API key validity and balance
+
+## 📱 Pages
+
+- `/` - Landing page (cline.bot inspired)
+- `/signup` - User registration
+- `/login` - User login
+- `/dashboard` - Main user dashboard
+- `/credits` - Purchase credits
+- `/api-docs` - API documentation
+
+## 🔐 Environment Variables
+
+Required in `.env`:
+```env
+DATABASE_URL=postgresql://...
+DIRECT_URL=postgresql://...
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=your-secret
+BIFROST_URL=http://localhost:8080/v1
+STRIPE_SECRET_KEY=sk_test_... (optional for dev)
+```
+
+## 📊 Database Schema
+
+- **User** - Email, password, credits balance
+- **ApiKey** - API keys for VS Code extension
+- **Transaction** - Credit purchases and usage
+- **AiRequest** - Log of all AI requests
+
+## 🧪 Development Mode
+
+Without Stripe keys, the app runs in demo mode:
+- All credit purchases are FREE
+- Perfect for testing the flow
+- No real payment processing
+
+## 🚢 Deployment
+
+Ready to deploy to:
+- Vercel (recommended for Next.js)
+- Railway
+- DigitalOcean App Platform
+
+Remember to:
+1. Add real Stripe keys
+2. Update `NEXTAUTH_URL`
+3. Remove demo purchase endpoint
+4. Set up Stripe webhooks
+
+## 📝 License
+
+MIT
+
+## 👨‍💻 Author
+
+Built for the OneClick AI Agent project
